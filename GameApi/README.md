@@ -40,15 +40,23 @@ Controller không truy cập `DbContext`; service không trả mã HTTP.
 
 ## 4. Chạy project
 
-1. Tạo database (MySQL Workbench, tài khoản root):
+1. Tạo database và tài khoản dùng trong `appsettings.json` (MySQL Workbench, đăng nhập bằng `root`):
 
 ```sql
 CREATE DATABASE IF NOT EXISTS game_asm1
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'game_asm1'@'localhost' IDENTIFIED BY '123456';
+GRANT ALL PRIVILEGES ON game_asm1.* TO 'game_asm1'@'localhost';
+FLUSH PRIVILEGES;
 ```
 
-2. `appsettings.json` đã có sẵn chuỗi kết nối mẫu (user `game_asm1` / `123456`, database `game_asm1`) và `Jwt:Key` ≥ 32 ký tự. Nếu MySQL của bạn khác (ví dụ chỉ có `root`) thì sửa lại:
+Nếu vẫn báo `Access denied` khi chạy app, tạo thêm tài khoản cho host `127.0.0.1`
+(`'game_asm1'@'127.0.0.1'`) hoặc đổi `User` trong `appsettings.json` thành `root`
+với mật khẩu MySQL của bạn.
+
+2. `appsettings.json` đã có sẵn chuỗi kết nối mẫu (user `game_asm1` / `123456`, database `game_asm1`) và `Jwt:Key` ≥ 32 ký tự. Nếu MySQL của bạn khác thì sửa lại:
 
 ```json
 "ConnectionStrings": { "Default": "Server=127.0.0.1;Port=3306;Database=game_asm1;User=game_asm1;Password=123456;" },
