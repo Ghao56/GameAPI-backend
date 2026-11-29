@@ -18,10 +18,10 @@ Kiến trúc chia lớp ngang: `Models`, `Data`, `DTOs`, `Services`, `Controller
 
 | Thành phần | Phiên bản |
 |-----------|-----------|
-| .NET / ASP.NET Core | 10.0 (net10.0) |
+| .NET / ASP.NET Core | 9.0 (net9.0) |
 | Entity Framework Core | 9.0.0 |
 | Pomelo.EntityFrameworkCore.MySql | 9.0.0 |
-| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.0 |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 9.0.0 |
 | Swashbuckle.AspNetCore | 6.6.2 |
 | MySQL Server | 8.x / 9.x, cổng 3306 |
 
@@ -48,10 +48,10 @@ CREATE DATABASE IF NOT EXISTS game_asm1
     COLLATE utf8mb4_unicode_ci;
 ```
 
-2. `appsettings.json` đã có sẵn chuỗi kết nối mẫu (`root` / `123456`, database `game_asm1`) và `Jwt:Key` ≥ 32 ký tự. Nếu MySQL của bạn khác thì sửa lại:
+2. `appsettings.json` đã có sẵn chuỗi kết nối mẫu (user `game_asm1` / `123456`, database `game_asm1`) và `Jwt:Key` ≥ 32 ký tự. Nếu MySQL của bạn khác (ví dụ chỉ có `root`) thì sửa lại:
 
 ```json
-"ConnectionStrings": { "Default": "Server=127.0.0.1;Port=3306;Database=game_asm1;User=root;Password=123456;" },
+"ConnectionStrings": { "Default": "Server=127.0.0.1;Port=3306;Database=game_asm1;User=game_asm1;Password=123456;" },
 "Jwt": { "Key": "GAM106-ASM1-Dev-Key-2026-0123456789abcdef-0123456789abcdef" }
 ```
 
