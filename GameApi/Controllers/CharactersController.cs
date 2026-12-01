@@ -13,13 +13,16 @@ public sealed class CharactersController(CharacterService characterService) : Co
 {
     [HttpPost]
     [ProducesResponseType<CharacterResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(CreateCharacterRequest request)
     {
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var accountId))
             return Unauthorized();
 
         var character = await characterService.CreateAsync(accountId, request);
-        return StatusCode(StatusCodes.Status201Created, character);
+        return character is null
+            ? BadRequest(new { message = "Lớp nhân vật không tồn tại" })
+            : StatusCode(StatusCodes.Status201Created, character);
     }
 
     [HttpPut("{id:int}")]
@@ -44,13 +47,11 @@ public sealed class CharactersController(CharacterService characterService) : Co
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var accountId))
             return Unauthorized();
 
-        var characters = await characterService.GetMineAsync(accountId);
-        return Ok(characters);
+        return Ok(await characterService.GetMineAsync(accountId));
     }
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id)
     {
@@ -61,5 +62,23 @@ public sealed class CharactersController(CharacterService characterService) : Co
         return deleted
             ? NoContent()
             : NotFound(new { message = "Không tìm thấy nhân vật của bạn" });
+    }
+
+    [HttpPost("{id:int}/level-up")]
+    [ProducesResponseType<CharacterResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> LevelUp(int id)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var accountId))
+            return Unauthorized();
+
+        var (status, character) = await characterService.LevelUpAsync(accountId, id);
+        return status switch
+        {
+            LevelUpStatus.NotFound => NotFound(new { message = "Không tìm thấy nhân vật của bạn" }),
+            LevelUpStatus.MaxLevel => Conflict(new { message = "Nhân vật đã đạt cấp tối đa (100)" }),
+            _ => Ok(character)
+        };
     }
 }

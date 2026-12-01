@@ -34,7 +34,11 @@ if (string.IsNullOrEmpty(new MySqlConnector.MySqlConnectionStringBuilder(connect
 var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
 builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(connectionString, serverVersion));
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<ClassService>();
 builder.Services.AddScoped<CharacterService>();
+builder.Services.AddScoped<TopupService>();
+builder.Services.AddScoped<AdminService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Set Jwt__Key using user-secrets or an environment variable.");
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
@@ -62,6 +66,14 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<AuthService>().EnsureAdminAsync().GetAwaiter().GetResult();
+}
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("fe");

@@ -30,6 +30,16 @@ namespace GameApi.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<int>("Balance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -38,12 +48,22 @@ namespace GameApi.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int>("RoleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(2);
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountCode")
+                        .IsUnique();
+
+                    b.HasIndex("RoleId");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -62,18 +82,20 @@ namespace GameApi.Migrations
                     b.Property<int>("AccountId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Class")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
+                    b.Property<int>("Attack")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("Defense")
+                        .HasColumnType("int");
+
                     b.Property<int>("Hp")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(100);
+                        .HasColumnType("int");
 
                     b.Property<int>("Level")
                         .ValueGeneratedOnAdd()
@@ -89,7 +111,249 @@ namespace GameApi.Migrations
 
                     b.HasIndex("AccountId");
 
+                    b.HasIndex("ClassId");
+
                     b.ToTable("Characters");
+                });
+
+            modelBuilder.Entity("GameApi.Models.CharacterClass", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttackPerLevel")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BaseAttack")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BaseDefense")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BaseHp")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DefensePerLevel")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HpPerLevel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("CharacterClasses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AttackPerLevel = 3,
+                            BaseAttack = 12,
+                            BaseDefense = 10,
+                            BaseHp = 150,
+                            DefensePerLevel = 3,
+                            HpPerLevel = 20,
+                            Name = "Warrior"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AttackPerLevel = 5,
+                            BaseAttack = 18,
+                            BaseDefense = 4,
+                            BaseHp = 90,
+                            DefensePerLevel = 1,
+                            HpPerLevel = 10,
+                            Name = "Mage"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AttackPerLevel = 4,
+                            BaseAttack = 15,
+                            BaseDefense = 6,
+                            BaseHp = 110,
+                            DefensePerLevel = 2,
+                            HpPerLevel = 14,
+                            Name = "Archer"
+                        });
+                });
+
+            modelBuilder.Entity("GameApi.Models.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Player"
+                        });
+                });
+
+            modelBuilder.Entity("GameApi.Models.TopupOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("PackageId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ProcessedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("TransferContent")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("XuReceived")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("PackageId");
+
+                    b.HasIndex("ProcessedById");
+
+                    b.ToTable("TopupOrders");
+                });
+
+            modelBuilder.Entity("GameApi.Models.TopupPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BonusXu")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Xu")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TopupPackages");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BonusXu = 0,
+                            IsActive = true,
+                            Name = "Gói Đồng",
+                            Price = 20000,
+                            Xu = 200
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BonusXu = 25,
+                            IsActive = true,
+                            Name = "Gói Bạc",
+                            Price = 50000,
+                            Xu = 500
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BonusXu = 100,
+                            IsActive = true,
+                            Name = "Gói Vàng",
+                            Price = 100000,
+                            Xu = 1000
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BonusXu = 300,
+                            IsActive = true,
+                            Name = "Gói Kim Cương",
+                            Price = 200000,
+                            Xu = 2000
+                        });
+                });
+
+            modelBuilder.Entity("GameApi.Models.Account", b =>
+                {
+                    b.HasOne("GameApi.Models.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("GameApi.Models.Character", b =>
@@ -100,7 +364,41 @@ namespace GameApi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("GameApi.Models.CharacterClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Account");
+
+                    b.Navigation("Class");
+                });
+
+            modelBuilder.Entity("GameApi.Models.TopupOrder", b =>
+                {
+                    b.HasOne("GameApi.Models.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameApi.Models.TopupPackage", "Package")
+                        .WithMany()
+                        .HasForeignKey("PackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GameApi.Models.Account", "ProcessedBy")
+                        .WithMany()
+                        .HasForeignKey("ProcessedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Package");
+
+                    b.Navigation("ProcessedBy");
                 });
 
             modelBuilder.Entity("GameApi.Models.Account", b =>

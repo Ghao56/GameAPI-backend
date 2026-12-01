@@ -1,7 +1,10 @@
 @GameApi_HostAddress = http://localhost:5254
-@token = paste-token-from-login-here
+@token = paste-player-token-from-login-here
+@adminToken = paste-admin-token-from-login-here
+@characterId = 1
+@orderId = 1
 
-### TC01/TC02 - Đăng ký
+### Đăng ký người chơi
 POST {{GameApi_HostAddress}}/api/auth/register
 Content-Type: application/json
 
@@ -10,7 +13,7 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### TC04/TC05 - Đăng nhập
+### Đăng nhập người chơi
 POST {{GameApi_HostAddress}}/api/auth/login
 Content-Type: application/json
 
@@ -19,32 +22,108 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### TC08 - Tạo nhân vật
+### Đăng nhập admin
+POST {{GameApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin@123"
+}
+
+### Danh sách lớp nhân vật (công khai)
+GET {{GameApi_HostAddress}}/api/classes
+
+### Danh sách gói nạp đang bán (công khai)
+GET {{GameApi_HostAddress}}/api/topup-packages
+
+### Thông tin tài khoản của tôi
+GET {{GameApi_HostAddress}}/api/accounts/me
+Authorization: Bearer {{token}}
+
+### Đổi mật khẩu
+PUT {{GameApi_HostAddress}}/api/accounts/me/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "123456",
+  "newPassword": "654321"
+}
+
+### Danh sách nhân vật của tôi
+GET {{GameApi_HostAddress}}/api/characters
+Authorization: Bearer {{token}}
+
+### Tạo nhân vật (classId: 1 Warrior, 2 Mage, 3 Archer)
 POST {{GameApi_HostAddress}}/api/characters
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "name": "Hiep Si Rong",
-  "class": "Warrior"
+  "classId": 1
 }
 
-### TC10/TC11 - Sửa nhân vật
-PUT {{GameApi_HostAddress}}/api/characters/1
+### Đổi tên nhân vật
+PUT {{GameApi_HostAddress}}/api/characters/{{characterId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Hiep Si Rong",
-  "class": "Paladin",
-  "level": 5,
-  "hp": 250
+  "name": "Hiep Si Rong 2"
 }
 
-### Lab 5 - Danh sách nhân vật của tôi
-GET {{GameApi_HostAddress}}/api/characters
+### Lên cấp
+POST {{GameApi_HostAddress}}/api/characters/{{characterId}}/level-up
 Authorization: Bearer {{token}}
 
-### Lab 5 - Xóa nhân vật của tôi
-DELETE {{GameApi_HostAddress}}/api/characters/1
+### Xóa nhân vật của tôi
+DELETE {{GameApi_HostAddress}}/api/characters/{{characterId}}
 Authorization: Bearer {{token}}
+
+### Danh sách đơn nạp của tôi
+GET {{GameApi_HostAddress}}/api/topups
+Authorization: Bearer {{token}}
+
+### Tạo đơn nạp (packageId 1..4)
+POST {{GameApi_HostAddress}}/api/topups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "packageId": 2
+}
+
+### Hủy đơn nạp
+PUT {{GameApi_HostAddress}}/api/topups/{{orderId}}/cancel
+Authorization: Bearer {{token}}
+
+### Admin - danh sách đơn nạp (lọc ?status=Pending)
+GET {{GameApi_HostAddress}}/api/admin/topups?status=Pending
+Authorization: Bearer {{adminToken}}
+
+### Admin - duyệt đơn nạp
+PUT {{GameApi_HostAddress}}/api/admin/topups/{{orderId}}/approve
+Authorization: Bearer {{adminToken}}
+
+### Admin - từ chối đơn nạp
+PUT {{GameApi_HostAddress}}/api/admin/topups/{{orderId}}/reject
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "note": "Không thấy giao dịch"
+}
+
+### Admin - danh sách tài khoản
+GET {{GameApi_HostAddress}}/api/admin/accounts
+Authorization: Bearer {{adminToken}}
+
+### Admin - danh sách nhân vật
+GET {{GameApi_HostAddress}}/api/admin/characters
+Authorization: Bearer {{adminToken}}
+
+### Admin - xóa nhân vật
+DELETE {{GameApi_HostAddress}}/api/admin/characters/{{characterId}}
+Authorization: Bearer {{adminToken}}
