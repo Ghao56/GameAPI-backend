@@ -80,17 +80,25 @@ public sealed class TopupService(AppDbContext db)
 
     public async Task<(CancelTopupStatus Status, TopupOrderResponse? Order)> CancelAsync(int accountId, int orderId)
     {
-        var order = await db.TopupOrders
-            .Include(item => item.Package)
-            .SingleOrDefaultAsync(item => item.Id == orderId && item.AccountId == accountId);
-        if (order is null)
+        var exists = await db.TopupOrders
+            .AsNoTracking()
+            .AnyAsync(item => item.Id == orderId && item.AccountId == accountId);
+        if (!exists)
             return (CancelTopupStatus.NotFound, null);
-        if (order.Status != TopupStatus.Pending)
+
+        var now = DateTime.UtcNow;
+        var updatedRows = await db.TopupOrders
+            .Where(item => item.Id == orderId && item.AccountId == accountId && item.Status == TopupStatus.Pending)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(item => item.Status, TopupStatus.Cancelled)
+                .SetProperty(item => item.ProcessedAt, now));
+        if (updatedRows == 0)
             return (CancelTopupStatus.NotPending, null);
 
-        order.Status = TopupStatus.Cancelled;
-        order.ProcessedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
+        var order = await db.TopupOrders
+            .AsNoTracking()
+            .Include(item => item.Package)
+            .SingleAsync(item => item.Id == orderId);
         return (CancelTopupStatus.Ok, ToResponse(order));
     }
 
